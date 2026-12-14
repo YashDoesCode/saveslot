@@ -777,7 +777,7 @@ export async function runVariant(o: RunnerOptions, host: AgentHost = personHost(
   say(`The service is stopped; its home stays in ${home}.`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.main) {
   const parsed = runnerArgs(process.argv.slice(2));
   if ("error" in parsed) fail(parsed.error);
   await runVariant(parsed as Exclude<RunnerArgs, { error: string }>).catch((e: unknown) =>

@@ -1,3 +1,6 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CONSUMERS, checkCopies, copyOf, header, localImports } from "./shared-sources.ts";
@@ -29,10 +32,27 @@ describe("shared sources", () => {
     expect(checkCopies(root)).toEqual([]);
   });
 
-  it("decodes percent-encoded spaces in file:// URLs with fileURLToPath", () => {
-    const spaced = new URL("..", "file:///tmp/File%20System/saveslot/scripts/shared-sources.ts");
-    expect(fileURLToPath(spaced)).toBe("/tmp/File System/saveslot/");
-    expect(root).not.toContain("%20");
-    expect(checkCopies(root)).toEqual([]);
+  it("uses fileURLToPath and import.meta.main instead of URL.pathname or argv[1] file URLs", () => {
+    const URL_PATHNAME = /import\.meta\.url\s*\)\s*\.pathname\b/;
+    const FILE_ARGV = /file:\/\/\$\{\s*process\.argv\[1\]\s*\}/;
+    const files = execFileSync("git", ["ls-files", "-z", "*.ts"], {
+      cwd: root,
+      encoding: "utf8",
+    })
+      .split("\0")
+      .filter(Boolean);
+    expect(files.length).toBeGreaterThan(0);
+
+    const offenders: string[] = [];
+    for (const file of files) {
+      const lines = readFileSync(join(root, file), "utf8").split(/\r?\n/);
+      for (let i = 0; i < lines.length; i += 1) {
+        const line = lines[i] ?? "";
+        if (URL_PATHNAME.test(line) || FILE_ARGV.test(line)) {
+          offenders.push(`${file}:${i + 1}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });
