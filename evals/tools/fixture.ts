@@ -54,6 +54,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { initLocalHome, sessionFile } from "@fluxvita/saveslot-service";
 import { osFileLock, PgliteBackend } from "@fluxvita/saveslot-store-pglite";
 import { parse, stringify } from "yaml";
@@ -70,7 +71,7 @@ import { sourceIds } from "./source-ids.ts";
 
 type Obj = Record<string, unknown>;
 
-const REPO = resolve(new URL("../..", import.meta.url).pathname);
+const REPO = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const BIN = join(REPO, "packages", "saveslot", "src", "bin.ts");
 
 interface Call {

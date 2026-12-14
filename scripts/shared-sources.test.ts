@@ -1,7 +1,8 @@
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CONSUMERS, checkCopies, copyOf, header, localImports } from "./shared-sources.ts";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 
 describe("shared sources", () => {
   it("reads the files a source imports from its own directory, type imports too", () => {
@@ -25,6 +26,13 @@ describe("shared sources", () => {
   });
 
   it("has no problem in this repository", () => {
+    expect(checkCopies(root)).toEqual([]);
+  });
+
+  it("decodes percent-encoded spaces in file:// URLs with fileURLToPath", () => {
+    const spaced = new URL("..", "file:///tmp/File%20System/saveslot/scripts/shared-sources.ts");
+    expect(fileURLToPath(spaced)).toBe("/tmp/File System/saveslot/");
+    expect(root).not.toContain("%20");
     expect(checkCopies(root)).toEqual([]);
   });
 });
